@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo-lockup.svg" alt="Label Formatter" width="320">
+</p>
+
 # Label Formatter
 
 Crop PDF pages to their content and fit them on **4×6 inch** labels (101.6×152.4 mm), many files at once, entirely in your browser.
@@ -63,6 +67,7 @@ Settings are remembered in the browser's local storage.
 
 ```
 index.html          Page markup; loads the pinned libraries from cdnjs
+assets/             Logo (mark and lockup) as SVG; the mark is also the favicon
 src/
   main.js           UI: file intake, processing queue, list, downloads
   convert.js        PDF conversion, merging and ZIP building
@@ -95,7 +100,9 @@ To work fully offline, download those files into a `vendor/` folder and point th
 
 ## Deploying
 
-It is a static site. A GitHub Actions workflow in `.github/workflows/pages.yml` publishes it to GitHub Pages on every push to `main`. To turn it on, open the repository's **Settings → Pages** and set **Source** to **GitHub Actions**.
+It is a static site with no build step, so any static host works. Publish the repository root as it is.
+
+On Netlify: **Add new site → Import an existing project**, pick the repository, leave the build command empty and set the publish directory to `.`. Every push to `main` is then deployed automatically.
 
 ## Contributing
 

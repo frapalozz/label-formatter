@@ -3,6 +3,16 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Logo (crop marks around a 4×6 label) in the page header, as favicon and in the README.
+
+### Removed
+
+- GitHub Pages deployment workflow. The site is deployed with Netlify.
+
 ## [1.0.0] - 2026-11-26
 
 ### Added
