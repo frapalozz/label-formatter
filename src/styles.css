@@ -84,7 +84,7 @@ h1 {
 
 .label:hover, .label:focus-visible, .label.over { outline-color: var(--ink); }
 .label.over { transform: scale(1.015); }
-.label svg { width: 62%; height: auto; margin-bottom: 14px; }
+.label svg { width: 62%; max-height: 36%; height: auto; margin-bottom: 14px; flex: none; }
 .label b { font-size: 19px; line-height: 1.2; }
 .label span { color: var(--muted); font-size: 14px; margin-top: 6px; }
 
@@ -127,6 +127,63 @@ legend { font-weight: 700; font-size: 14px; margin-bottom: 8px; padding: 0; }
   text-align: right;
 }
 .row input[type="range"] { flex: 1; accent-color: var(--ink); }
+
+select {
+  font: inherit;
+  font-size: 16px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--card);
+  color: var(--ink);
+}
+.row select { flex: 1; width: 100%; }
+
+.custom-size {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) minmax(0, 0.8fr);
+  gap: 8px;
+  align-items: end;
+  margin-top: 10px;
+}
+.custom-size[hidden] { display: none; }
+.field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+.field input, .field select {
+  width: 100%;
+  font: inherit;
+  font-size: 16px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--card);
+  color: var(--ink);
+}
+.field input { text-align: right; }
+.field input:invalid { border-color: var(--error); }
+.times { padding-bottom: 11px; color: var(--muted); }
+
+.form-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.form-foot .hint { margin: 0; }
+.form-foot button { min-height: 40px; font-size: 14px; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
 .row output { width: 3ch; text-align: right; font-variant-numeric: tabular-nums; }
 
 .check { display: flex; gap: 10px; align-items: center; margin-top: 12px; font-size: 15px; cursor: pointer; min-height: 32px; }

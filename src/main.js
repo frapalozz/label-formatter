@@ -5,7 +5,10 @@
 import { buildZip, convertPdf, mergePdfs } from './convert.js';
 import { downloadBlob, outputName } from './download.js';
 import { libsLoaded } from './vendor.js';
-import { loadSettings, readForm, saveSettings, toConvertOptions, writeForm } from './settings.js';
+import {
+  CUSTOM_LIMITS, DEFAULTS, clearSettings, convertLength, displaySize, loadSettings, readForm,
+  saveSettings, sizeLabel, sizeTag, toConvertOptions, writeForm,
+} from './settings.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -21,6 +24,11 @@ const ui = {
   mergeBtn: $('download-merged'),
   zipBtn: $('download-zip'),
   clearBtn: $('clear'),
+  resetBtn: $('reset-settings'),
+  customSize: $('custom-size'),
+  customHint: $('custom-hint'),
+  dimW: $('dim-w'),
+  dimH: $('dim-h'),
 };
 
 /**
@@ -32,6 +40,7 @@ const ui = {
  * @property {string} message
  * @property {string} [settingsKey]  settings the current output was made with
  * @property {Uint8Array} [output]
+ * @property {string} [tag]  size tag for file names, e.g. "4x6in"
  * @property {HTMLCanvasElement} [sourceThumb]
  * @property {HTMLCanvasElement} [resultThumb]
  */
@@ -53,8 +62,10 @@ async function processQueue() {
   do {
     restart = false;
     const settings = readForm(ui.form);
-    const key = JSON.stringify(settings);
     const options = toConvertOptions(settings);
+    const key = JSON.stringify(options);
+    const tag = sizeTag(settings);
+    const label = sizeLabel(settings);
     const todo = jobs.filter((j) => j.settingsKey !== key);
     let done = 0;
 
@@ -67,9 +78,10 @@ async function processQueue() {
         Object.assign(job, {
           state: 'done',
           output: r.bytes,
+          tag,
           sourceThumb: r.sourceThumb,
           resultThumb: r.resultThumb,
-          message: describeResult(r),
+          message: describeResult(r, label),
         });
       } catch (err) {
         Object.assign(job, { state: 'error', output: undefined, message: describeError(err) });
@@ -84,8 +96,8 @@ async function processQueue() {
   render();
 }
 
-function describeResult({ pageCount, sourcePageCount }) {
-  const pages = `${pageCount} page${pageCount === 1 ? '' : 's'} at 4×6`;
+function describeResult({ pageCount, sourcePageCount }, label) {
+  const pages = `${pageCount} page${pageCount === 1 ? '' : 's'} at ${label}`;
   const skipped = sourcePageCount - pageCount;
   return skipped ? `${pages} (${skipped} blank skipped)` : pages;
 }
@@ -128,7 +140,7 @@ function render() {
 
   if (!jobs.length) {
     ui.list.replaceChildren(el('li', { className: 'empty' },
-      'Your files appear here, with a preview of the detected content (red box) and of the 4×6 result.'));
+      'Your files appear here, with a preview of the detected content (red box) and of the result.'));
     return;
   }
 
@@ -189,7 +201,7 @@ ui.list.addEventListener('click', (e) => {
     render();
   } else if (button.dataset.action === 'download') {
     const job = jobs[index];
-    downloadBlob(job.output, outputName(job.name), 'application/pdf');
+    downloadBlob(job.output, outputName(job.name, job.tag), 'application/pdf');
   }
 });
 
@@ -199,7 +211,8 @@ ui.mergeBtn.addEventListener('click', async () => {
   setStatus('Merging…');
   try {
     const bytes = await mergePdfs(ready.map((j) => j.output));
-    const name = ready.length === 1 ? outputName(ready[0].name) : `labels_4x6_${ready.length}_files.pdf`;
+    const tag = ready[0].tag;
+    const name = ready.length === 1 ? outputName(ready[0].name, tag) : `labels_${tag}_${ready.length}_files.pdf`;
     downloadBlob(bytes, name, 'application/pdf');
     setStatus(`Downloaded ${name}`);
   } catch (err) {
@@ -212,9 +225,10 @@ ui.zipBtn.addEventListener('click', async () => {
   if (!ready.length) return;
   setStatus('Building ZIP…');
   try {
-    const blob = await buildZip(ready.map((j) => ({ name: outputName(j.name), bytes: j.output })));
-    downloadBlob(blob, 'labels_4x6.zip');
-    setStatus('Downloaded labels_4x6.zip');
+    const blob = await buildZip(ready.map((j) => ({ name: outputName(j.name, j.tag), bytes: j.output })));
+    const name = `labels_${ready[0].tag}.zip`;
+    downloadBlob(blob, name);
+    setStatus(`Downloaded ${name}`);
   } catch (err) {
     setStatus(`Could not build ZIP: ${err.message}`, true);
   }
@@ -250,20 +264,72 @@ window.addEventListener('drop', (e) => {
   if (e.dataTransfer?.files.length) addFiles(e.dataTransfer.files);
 });
 
-// Settings changes re-process every file (debounced).
+// Settings changes re-process every file (debounced) and are saved.
 let debounce;
-ui.form.addEventListener('submit', (e) => e.preventDefault());
-ui.form.addEventListener('input', () => {
-  const settings = readForm(ui.form);
-  ui.toleranceValue.textContent = settings.tolerance;
-  saveSettings(settings);
+let lastUnit = DEFAULTS.customUnit;
+
+/** Shows the custom fields when needed and updates limits, preview and labels. */
+function syncSettingsUi() {
+  const el = ui.form.elements;
+  const custom = el.sizePreset.value === 'custom';
+  ui.customSize.hidden = !custom;
+  ui.customHint.hidden = !custom;
+
+  const unit = el.customUnit.value;
+  const lim = CUSTOM_LIMITS[unit];
+  for (const input of [el.customWidth, el.customHeight]) {
+    input.min = lim.min;
+    input.max = lim.max;
+    input.step = lim.step;
+  }
+  ui.customHint.textContent = `From ${lim.min} to ${lim.max} ${unit}. Orientation decides which side is vertical.`;
+
+  const s = readForm(ui.form);
+  const d = displaySize(s);
+  ui.dimW.textContent = `${round2(d.width)} ${d.unit}`;
+  ui.dimH.textContent = `${round2(d.height)} ${d.unit}`;
+  // Preview shape, kept within a sensible range so the drop zone stays usable.
+  const ratio = Math.min(2.5, Math.max(0.4, d.width / d.height));
+  ui.drop.style.aspectRatio = String(ratio);
+  ui.toleranceValue.textContent = s.tolerance;
+}
+
+const round2 = (n) => Math.round(n * 100) / 100;
+
+function settingsChanged() {
+  const el = ui.form.elements;
+  // Switching unit converts the custom size so it stays the same physical size.
+  if (el.customUnit.value !== lastUnit) {
+    el.customWidth.value = convertLength(Number(el.customWidth.value), lastUnit, el.customUnit.value);
+    el.customHeight.value = convertLength(Number(el.customHeight.value), lastUnit, el.customUnit.value);
+    lastUnit = el.customUnit.value;
+  }
+  syncSettingsUi();
+  // Wait for a valid custom size before saving or re-processing.
+  if (el.sizePreset.value === 'custom' && !(el.customWidth.checkValidity() && el.customHeight.checkValidity())) return;
+  saveSettings(readForm(ui.form));
   clearTimeout(debounce);
   debounce = setTimeout(() => { if (jobs.length) processQueue(); }, 350);
+}
+
+ui.form.addEventListener('submit', (e) => e.preventDefault());
+ui.form.addEventListener('input', settingsChanged);
+ui.form.addEventListener('change', settingsChanged);
+
+ui.resetBtn.addEventListener('click', () => {
+  clearSettings();
+  writeForm(ui.form, DEFAULTS);
+  lastUnit = DEFAULTS.customUnit;
+  syncSettingsUi();
+  setStatus('Settings reset to defaults.');
+  if (jobs.length) processQueue();
 });
 
 // ---------- Start ----------
 
-writeForm(ui.form, loadSettings());
-ui.toleranceValue.textContent = ui.form.elements.tolerance.value;
+const initial = loadSettings();
+writeForm(ui.form, initial);
+lastUnit = initial.customUnit;
+syncSettingsUi();
 render();
 if (!libsLoaded()) setStatus('The PDF libraries did not load. Check your connection and reload the page.', true);

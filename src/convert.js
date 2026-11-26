@@ -1,17 +1,17 @@
 /**
- * PDF conversion: crop each page to its content and fit it on a 4×6 sheet.
+ * PDF conversion: crop each page to its content and fit it on a label sheet.
  * Pages are embedded as vector form XObjects, never rasterized.
  */
 
 import { detectContentBox } from './detect.js';
-import { chooseRotation, computePlacement, expandBox, sheetSize } from './layout.js';
+import { chooseRotation, computePlacement, expandBox } from './layout.js';
 import { JSZip, pdfjs, pdfLib } from './vendor.js';
 
 const THUMB_WIDTH = 88;
 
 /**
  * @typedef {object} ConvertOptions
- * @property {'portrait'|'landscape'} orientation
+ * @property {{width:number,height:number}} sheet  output page size in points
  * @property {boolean} autoRotate   rotate content to match the sheet's orientation
  * @property {number} margin        points kept around the content
  * @property {number} tolerance     0–255 whiteness tolerance for detection
@@ -31,7 +31,7 @@ export async function convertPdf(bytes, options) {
   try {
     const sourceDoc = await PDFDocument.load(bytes, { ignoreEncryption: true });
     const out = await PDFDocument.create();
-    const sheet = sheetSize(options.orientation);
+    const { sheet } = options;
     let sourceThumb = null;
     let kept = 0;
 
@@ -128,7 +128,7 @@ async function renderThumbnail(bytes) {
     ctx.fillStyle = '#fff';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     await page.render({ canvasContext: ctx, viewport }).promise;
-    canvas.title = 'Result — first 4×6 page';
+    canvas.title = 'Result — first output page';
     return canvas;
   } finally {
     await doc.destroy();

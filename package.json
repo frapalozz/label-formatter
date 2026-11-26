@@ -1,7 +1,7 @@
 {
   "name": "label-formatter",
   "version": "1.0.0",
-  "description": "Crop PDF pages to their content and fit them on 4x6 inch labels, in the browser, in batch.",
+  "description": "Crop PDF pages to their content and fit them on 4x6 inch labels or any size, in the browser, in batch.",
   "type": "module",
   "private": true,
   "license": "MIT",

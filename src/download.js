@@ -16,7 +16,7 @@ export function downloadBlob(data, filename, type = 'application/octet-stream') 
   setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }
 
-/** "label.pdf" -> "label_4x6.pdf" */
-export function outputName(name) {
-  return `${name.replace(/\.pdf$/i, '')}_4x6.pdf`;
+/** ("label.pdf", "4x6in") -> "label_4x6in.pdf" */
+export function outputName(name, tag) {
+  return `${name.replace(/\.pdf$/i, '')}_${tag}.pdf`;
 }

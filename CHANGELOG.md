@@ -8,6 +8,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Added
 
 - Logo (crop marks around a 4×6 label) in the page header, as favicon and in the README.
+- Sheet size presets (4×6 in, 4×4 in, 100×150 mm, A6) and custom sizes in inches or millimetres.
+- Reset button for settings; all settings, sizes included, are saved in local storage.
+- Output file names include the size, e.g. `label_4x6in.pdf`.
 
 ### Removed
 

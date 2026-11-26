@@ -8,10 +8,29 @@
 export const POINTS_PER_INCH = 72;
 export const POINTS_PER_MM = POINTS_PER_INCH / 25.4;
 
-/** 4×6 inch sheet in points. */
-export function sheetSize(orientation = 'portrait') {
-  const short = 4 * POINTS_PER_INCH;
-  const long = 6 * POINTS_PER_INCH;
+/** Common label sizes, in their own units. */
+export const SIZE_PRESETS = Object.freeze({
+  '4x6in': { width: 4, height: 6, unit: 'in' },
+  '4x4in': { width: 4, height: 4, unit: 'in' },
+  '100x150mm': { width: 100, height: 150, unit: 'mm' },
+  'a6': { width: 105, height: 148, unit: 'mm' },
+});
+
+/** Converts inches or millimetres to points. */
+export function toPoints(value, unit) {
+  return value * (unit === 'mm' ? POINTS_PER_MM : POINTS_PER_INCH);
+}
+
+/**
+ * Sheet in points, oriented: portrait puts the long side vertical,
+ * landscape horizontal. Defaults to 4×6 inches.
+ *
+ * @param {'portrait'|'landscape'} [orientation]
+ * @param {{width:number,height:number}} [size]  points, any orientation
+ */
+export function sheetSize(orientation = 'portrait', size = { width: 288, height: 432 }) {
+  const short = Math.min(size.width, size.height);
+  const long = Math.max(size.width, size.height);
   return orientation === 'landscape'
     ? { width: long, height: short }
     : { width: short, height: long };

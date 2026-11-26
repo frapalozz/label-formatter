@@ -5,7 +5,9 @@ import {
   computePlacement,
   expandBox,
   normalizeRotation,
+  SIZE_PRESETS,
   sheetSize,
+  toPoints,
   visualSize,
 } from '../src/layout.js';
 
@@ -110,5 +112,23 @@ test('computePlacement with stretch fills the whole sheet', () => {
     const b = drawnBounds(p, 300, 100);
     close(b.left, 0, 'left'); close(b.right, sheet.width, 'right');
     close(b.bottom, 0, 'bottom'); close(b.top, sheet.height, 'top');
+  }
+});
+
+test('sheetSize orients any custom size', () => {
+  const size = { width: 300, height: 200 };
+  assert.deepEqual(sheetSize('portrait', size), { width: 200, height: 300 });
+  assert.deepEqual(sheetSize('landscape', size), { width: 300, height: 200 });
+});
+
+test('toPoints converts inches and millimetres', () => {
+  assert.equal(toPoints(4, 'in'), 288);
+  close(toPoints(25.4, 'mm'), 72, 'mm');
+});
+
+test('every preset is a positive size with a unit', () => {
+  for (const p of Object.values(SIZE_PRESETS)) {
+    assert.ok(p.width > 0 && p.height > 0);
+    assert.ok(p.unit === 'in' || p.unit === 'mm');
   }
 });

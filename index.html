@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Label Formatter — crop PDFs to 4×6</title>
-  <meta name="description" content="Crop PDF pages to their content and fit them on 4×6 inch labels. Batch processing, runs entirely in your browser.">
+  <meta name="description" content="Crop PDF pages to their content and fit them on 4×6 inch labels or any size. Batch processing, runs entirely in your browser.">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,11 +21,11 @@
       </svg>
       <span>Label Formatter</span>
     </header>
-    <h1>Crop and fit PDFs to 4×6 inch labels</h1>
+    <h1>Crop and fit PDFs to 4×6 labels, or any size</h1>
     <p class="lead">
       Finds the outermost edges of the content on every page, removes the white space around it
-      and scales it onto a 4×6&Prime; sheet (101.6×152.4&nbsp;mm). Drop as many PDFs as you like.
-      Everything runs in your browser: no file is uploaded anywhere.
+      and scales it onto a 4×6&Prime; sheet or a size of your choice. Drop as many PDFs as you like.
+      Everything runs in your browser: no file is uploaded anywhere, and your settings are remembered.
     </p>
 
     <div class="grid">
@@ -40,17 +40,50 @@
             <b>Drop PDFs here</b>
             <span>or click to choose them<br>(multiple files at once)</span>
           </div>
-          <div class="dim dim-w">4 in</div>
-          <div class="dim dim-h">6 in</div>
+          <div class="dim dim-w" id="dim-w">4 in</div>
+          <div class="dim dim-h" id="dim-h">6 in</div>
           <input type="file" id="file-input" accept="application/pdf,.pdf" multiple hidden>
         </div>
 
         <form id="settings">
           <fieldset>
+            <legend>Sheet size</legend>
+            <div class="row">
+              <label for="size-preset" class="sr-only">Size</label>
+              <select id="size-preset" name="sizePreset">
+                <option value="4x6in">4×6 in (101.6×152.4 mm)</option>
+                <option value="4x4in">4×4 in</option>
+                <option value="100x150mm">100×150 mm</option>
+                <option value="a6">A6 (105×148 mm)</option>
+                <option value="custom">Custom size…</option>
+              </select>
+            </div>
+            <div class="custom-size" id="custom-size" hidden>
+              <div class="field">
+                <label for="custom-width">Width</label>
+                <input type="number" id="custom-width" name="customWidth" inputmode="decimal" required>
+              </div>
+              <span class="times" aria-hidden="true">×</span>
+              <div class="field">
+                <label for="custom-height">Height</label>
+                <input type="number" id="custom-height" name="customHeight" inputmode="decimal" required>
+              </div>
+              <div class="field">
+                <label for="custom-unit">Unit</label>
+                <select id="custom-unit" name="customUnit">
+                  <option value="in">in</option>
+                  <option value="mm">mm</option>
+                </select>
+              </div>
+            </div>
+            <p class="hint" id="custom-hint" hidden></p>
+          </fieldset>
+
+          <fieldset>
             <legend>Sheet orientation</legend>
             <div class="segmented">
-              <label><input type="radio" name="orientation" value="portrait"><span>Portrait 4×6</span></label>
-              <label><input type="radio" name="orientation" value="landscape"><span>Landscape 6×4</span></label>
+              <label><input type="radio" name="orientation" value="portrait"><span>Portrait</span></label>
+              <label><input type="radio" name="orientation" value="landscape"><span>Landscape</span></label>
             </div>
             <label class="check"><input type="checkbox" name="autoRotate"> Rotate content to make the most of the sheet</label>
           </fieldset>
@@ -70,6 +103,11 @@
             <label class="check"><input type="checkbox" name="stretch"> Fill the sheet (distorts proportions)</label>
             <label class="check"><input type="checkbox" name="skipBlank"> Skip completely blank pages</label>
           </fieldset>
+
+          <div class="form-foot">
+            <span class="hint">Settings are saved in this browser.</span>
+            <button type="button" id="reset-settings">Reset</button>
+          </div>
         </form>
       </section>
 
