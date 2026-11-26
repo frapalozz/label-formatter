@@ -105,8 +105,6 @@ To work fully offline, download those files into a `vendor/` folder and point th
 
 It is a static site with no build step, so any static host works. Publish the repository root as it is.
 
-On Netlify: **Add new site → Import an existing project**, pick the repository, leave the build command empty and set the publish directory to `.`. Every push to `main` is then deployed automatically.
-
 ## Contributing
 
 Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
