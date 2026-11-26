@@ -1,0 +1,16 @@
+# Changelog
+
+All notable changes to this project are documented here.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
+
+## [1.0.0] - 2026-11-26
+
+### Added
+
+- Crop every PDF page to its outermost content and fit it on a 4×6 inch sheet.
+- Batch processing with merged-PDF and ZIP downloads, plus per-file downloads.
+- Portrait 4×6 and landscape 6×4 sheets, auto-rotation, margin, white tolerance, stretch to fill, skip blank pages.
+- Previews of the detected content and of the result.
+- Settings remembered in local storage.
+- Unit tests for geometry and content detection.
+- GitHub Actions for tests and GitHub Pages deployment.

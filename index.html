@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Label Formatter — crop PDFs to 4×6</title>
+  <meta name="description" content="Crop PDF pages to their content and fit them on 4×6 inch labels. Batch processing, runs entirely in your browser.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 6'%3E%3Crect width='4' height='6' rx='.4' fill='%23ffe600'/%3E%3Cpath d='M1 1.5h2M1 2.3h1.4M1 3.1h1.8' stroke='%23111' stroke-width='.3'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+<main class="band">
+  <div class="wrap">
+    <h1>Crop and fit PDFs to 4×6 inch labels</h1>
+    <p class="lead">
+      Finds the outermost edges of the content on every page, removes the white space around it
+      and scales it onto a 4×6&Prime; sheet (101.6×152.4&nbsp;mm). Drop as many PDFs as you like.
+      Everything runs in your browser: no file is uploaded anywhere.
+    </p>
+
+    <div class="grid">
+      <section class="side" aria-label="Upload and settings">
+        <div class="label-wrap">
+          <div class="label" id="drop" tabindex="0" role="button" aria-label="Choose or drop PDF files">
+            <svg viewBox="0 0 120 90" aria-hidden="true">
+              <rect x="8" y="6" width="104" height="78" rx="3" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 4" opacity=".45"/>
+              <rect x="30" y="20" width="60" height="50" fill="#ffe600"/>
+              <path d="M38 30h44M38 38h30M38 46h38M38 56h10M52 56h4M60 56h12M76 56h6" stroke="#111" stroke-width="3"/>
+            </svg>
+            <b>Drop PDFs here</b>
+            <span>or click to choose them<br>(multiple files at once)</span>
+          </div>
+          <div class="dim dim-w">4 in</div>
+          <div class="dim dim-h">6 in</div>
+          <input type="file" id="file-input" accept="application/pdf,.pdf" multiple hidden>
+        </div>
+
+        <form id="settings">
+          <fieldset>
+            <legend>Sheet orientation</legend>
+            <div class="segmented">
+              <label><input type="radio" name="orientation" value="portrait"><span>Portrait 4×6</span></label>
+              <label><input type="radio" name="orientation" value="landscape"><span>Landscape 6×4</span></label>
+            </div>
+            <label class="check"><input type="checkbox" name="autoRotate"> Rotate content to make the most of the sheet</label>
+          </fieldset>
+
+          <fieldset>
+            <legend>Cropping</legend>
+            <div class="row">
+              <label for="margin">Margin around the content (mm)</label>
+              <input type="number" id="margin" name="marginMm" min="0" max="20" step="0.5" inputmode="decimal">
+            </div>
+            <div class="row">
+              <label for="tolerance">White tolerance</label>
+              <input type="range" id="tolerance" name="tolerance" min="2" max="80">
+              <output id="tolerance-value" for="tolerance"></output>
+            </div>
+            <p class="hint">Higher values also ignore light greys, specks and scan shadows.</p>
+            <label class="check"><input type="checkbox" name="stretch"> Fill the sheet (distorts proportions)</label>
+            <label class="check"><input type="checkbox" name="skipBlank"> Skip completely blank pages</label>
+          </fieldset>
+        </form>
+      </section>
+
+      <section aria-label="Files">
+        <div class="bar">
+          <h2 id="file-count">No files yet</h2>
+          <div class="actions">
+            <button type="button" class="primary" id="download-merged" disabled>Download all as one PDF</button>
+            <button type="button" id="download-zip" disabled>Download ZIP (one PDF per file)</button>
+            <button type="button" id="clear" disabled>Clear</button>
+          </div>
+        </div>
+        <div class="progress" aria-hidden="true"><i id="progress"></i></div>
+        <div class="status" id="status" role="status"></div>
+        <ul id="file-list"></ul>
+        <p class="note">
+          Page content stays vector, so text and barcodes keep full sharpness. Changing a setting
+          re-processes every file automatically.
+        </p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="band footer">
+  <div class="wrap">
+    Open source under the MIT License ·
+    <a href="https://github.com/frapalozz/label-formatter">Source on GitHub</a>
+  </div>
+</footer>
+
+<!-- Pinned third-party libraries. The pdf.js worker is loaded as a plain
+     script so pdf.js can run on the main thread without a cross-origin Worker. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

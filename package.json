@@ -1,0 +1,20 @@
+{
+  "name": "label-formatter",
+  "version": "1.0.0",
+  "description": "Crop PDF pages to their content and fit them on 4x6 inch labels, in the browser, in batch.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/frapalozz/label-formatter.git"
+  },
+  "keywords": ["pdf", "4x6", "shipping-label", "thermal-printer", "crop", "batch"],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "test": "node --test tests/*.test.js"
+  }
+}
